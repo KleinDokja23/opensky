@@ -638,7 +638,7 @@ function keyOf({ code }) {
 async function onShortcutKey(event) {
   event.preventDefault();
   event.stopPropagation();
-  if (event.code === "Escape") return cancelRecording();
+  if (event.code === "Escape") return go("shortcut");
   const key = keyOf(event);
   if (!key || event.repeat) return;
   const held = [
@@ -681,9 +681,9 @@ async function onShortcutKey(event) {
   );
 }
 function cancelRecording() {
+  if (!recording) return;
   stopRecording();
   sky.invoke("shortcut", "cancel");
-  go("shortcut");
 }
 async function recordShortcut() {
   await sky.invoke("shortcut", "record");
@@ -701,7 +701,7 @@ async function recordShortcut() {
           : "Use Ctrl or Alt with another key.",
       ),
     ),
-    two(btn("sec", tr("Cancel"), cancelRecording)),
+    two(btn("sec", tr("Cancel"), () => go("shortcut"))),
   );
   window.addEventListener("keydown", onShortcutKey, true);
 }
@@ -730,7 +730,7 @@ function draw1(title, back, ...nodes) {
 }
 const positions = new Map();
 function go(next) {
-  stopRecording();
+  cancelRecording();
   const settings = $("settings");
   const from = page;
   const [title, back] = titles[next] || [];
@@ -754,8 +754,7 @@ function openSettings(next = "main") {
   go(Object.hasOwn(pages, next) ? next : "main");
 }
 function closeSettings() {
-  if (recording) sky.invoke("shortcut", "cancel");
-  stopRecording();
+  cancelRecording();
   $("settings").hidden = true;
   $("settings").replaceChildren();
   panel.classList.remove("paged");
